@@ -1,0 +1,5 @@
+node_modules/
+dist/
+/.playwright-cli/
+/.agents/skills/vision-data-audit/
+/.claude/skills/vision-data-audit/

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run three interactive checks on a tiny image classifier. Find split leakage, test background shortcuts, and review noisy labels.">
+  <title>ML Reliability Lab</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA3ElEQVR42sWXSw7CMAxE27cGiQWnQ+rpkLggB4AtRU2JZybUm26a+MV/z6fL9TUdKEwHiwXwvN9WX0Vm1QVbSs/L4z8WaL1YsQQp5SoEI8xegSCh3IEg9XIVgmS0KxCkU60KwYg8r0DgKm9d3AtBQrkDQerlKgRJsysQVPLaKcWt+0mY1HEZSupUCtEv96Lmr+Oyz39xisheM+oN7OZE5E48vedJ1XQVnmRjUSxHsrEobiPV3dSY6R7J9iCcgC3vBT2BWMmW8liuluLoYlItxUN2w+8qqCi3dsOUvAGnw7YXyfSLAgAAAABJRU5ErkJggg==">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#lab">Skip to experiments</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"></span> ML Reliability Lab</a>
+      <a class="header-link" href="#skill">Use the skill</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Can you trust<br> this model<span>?</span></h1>
+      <p>A tiny image classifier. Three experiments that show how a model’s score can hide problems in its data.</p>
+    </section>
+
+    <section id="lab" aria-label="Interactive experiments">
+      <div class="tablist" role="tablist" aria-label="Reliability checks">
+        <button type="button" id="tab-split" role="tab" aria-selected="true">Split leakage</button>
+        <button type="button" id="tab-background" role="tab" aria-selected="false" tabindex="-1">Background shortcuts</button>
+        <button type="button" id="tab-labels" role="tab" aria-selected="false" tabindex="-1">Label review</button>
+      </div>
+      <noscript><p>Enable JavaScript to run the experiments locally in this browser.</p></noscript>
+
+      <section role="tabpanel" id="split" aria-labelledby="tab-split">
+        <div class="panel-head">
+          <div><h2>Keep each video in one split</h2><p>Nearby frames can give a model an easy answer during testing.</p></div>
+          <button type="button" class="action" id="toggle-split" aria-pressed="false">Split by video</button>
+        </div>
+        <div class="experiment">
+          <div class="evidence">
+            <div class="evidence-head"><h3>Example frames</h3><span id="split-overlap"></span></div>
+            <div class="frame-grid">
+              <figure><canvas id="train-frame" role="img"></canvas><figcaption><span id="train-caption"></span><code id="train-id"></code></figcaption></figure>
+              <figure><canvas id="test-frame" role="img"></canvas><figcaption><span>Test frame</span><code id="test-id"></code></figcaption></figure>
+            </div>
+          </div>
+          <aside class="readout" id="split-result" aria-live="polite" aria-atomic="true">
+            <h3>Test accuracy</h3>
+            <strong class="number" id="accuracy"></strong>
+            <div class="track" aria-hidden="true"><span id="split-bar"></span></div>
+            <p class="stat-detail" id="split-count"></p>
+            <p class="finding" id="split-finding"></p>
+          </aside>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="background" aria-labelledby="tab-background" hidden>
+        <div class="panel-head">
+          <div><h2>Change the background</h2><p>Keep the object fixed and see whether the predicted class changes.</p></div>
+          <div class="button-row">
+            <div class="object-picker">
+              <label for="object">Object</label>
+              <select id="object"><option value="bottle">Bottle</option><option value="can">Can</option></select>
+            </div>
+            <button type="button" class="action" id="toggle-background" aria-pressed="false">Swap background</button>
+          </div>
+        </div>
+        <div class="experiment">
+          <div class="evidence">
+            <div class="evidence-head"><h3>Matched pair</h3><span>Only the background changes</span></div>
+            <div class="frame-grid">
+              <figure id="original-figure"><canvas id="original-frame" role="img"></canvas><figcaption><span>Original</span><code id="original-prediction"></code></figcaption></figure>
+              <figure id="swapped-figure"><canvas id="swapped-frame" role="img"></canvas><figcaption><span>Background swap</span><code id="swapped-prediction"></code></figcaption></figure>
+            </div>
+          </div>
+          <aside class="readout" aria-live="polite" aria-atomic="true">
+            <h3 id="background-which">Prediction on original</h3>
+            <strong class="number word" id="prediction"></strong>
+            <p class="stat-detail" id="actual"></p>
+            <p class="finding" id="background-finding"></p>
+          </aside>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="labels" aria-labelledby="tab-labels" hidden>
+        <div class="panel-head">
+          <div><h2>Review the training labels</h2><p>Inspect each flagged image. Apply a suggested label and measure the result.</p></div>
+          <button type="button" class="secondary" id="reset-labels" disabled>Reset labels</button>
+        </div>
+        <div class="experiment">
+          <div class="evidence">
+            <div class="evidence-head"><h3>Review queue</h3><span id="queue-count"></span></div>
+            <ul id="queue" class="queue"></ul>
+          </div>
+          <aside class="readout" aria-live="polite" aria-atomic="true">
+            <h3>Accuracy after review</h3>
+            <strong class="number" id="label-accuracy"></strong>
+            <div class="track" aria-hidden="true"><span id="label-bar"></span></div>
+            <p class="stat-detail" id="label-count"></p>
+            <p class="finding" id="label-finding"></p>
+          </aside>
+        </div>
+      </section>
+    </section>
+
+    <section id="skill" class="skill-info" aria-labelledby="skill-title">
+      <div><h2 id="skill-title">Try it on your own data</h2><p>Use the same local audit with Codex or Claude Code. Supply your capture groups, image features and paired predictions.</p></div>
+      <div class="skill-usage">
+        <p><strong>Codex</strong> <code>$vision-data-audit</code></p>
+        <p><strong>Claude Code</strong> <code>/vision-data-audit</code></p>
+        <p><strong>CLI</strong> <code>npm run audit -- manifest.json</code></p>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">Synthetic images · Classifier runs in this browser</footer>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

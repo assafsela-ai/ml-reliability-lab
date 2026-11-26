@@ -1,0 +1,14 @@
+{
+  "name": "ml-reliability-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "audit": "node skills/vision-data-audit/scripts/audit.mjs",
+    "install:skill": "node scripts/install-skill.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": { "esbuild": "^0.28.0" }
+}

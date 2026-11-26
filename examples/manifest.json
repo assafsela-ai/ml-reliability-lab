@@ -1,0 +1,15 @@
+{
+  "samples": [
+    {"id":"bottle-01","group":"capture-a","split":"train","label":"bottle","features":[0.10,0.70]},
+    {"id":"bottle-02","group":"capture-b","split":"train","label":"bottle","features":[0.11,0.69]},
+    {"id":"bottle-03","group":"capture-c","split":"train","label":"bottle","features":[0.12,0.71]},
+    {"id":"label-to-review","group":"capture-d","split":"train","label":"can","features":[0.10,0.71]},
+    {"id":"can-01","group":"capture-e","split":"train","label":"can","features":[0.76,0.15]},
+    {"id":"can-02","group":"capture-f","split":"train","label":"can","features":[0.79,0.18]},
+    {"id":"can-03","group":"capture-g","split":"train","label":"can","features":[0.78,0.14]},
+    {"id":"bottle-04","group":"capture-a","split":"test","label":"bottle"}
+  ],
+  "backgroundPairs": [
+    {"id":"bottle-on-teal-and-violet","originalPrediction":"bottle","swappedPrediction":"can"}
+  ]
+}

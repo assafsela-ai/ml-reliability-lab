@@ -4,6 +4,8 @@ Run three hands-on checks on a small image classifier. The demo generates its ow
 
 ## Open the demo
 
+[Try the live demo on GitHub Pages.](https://assafsela-ai.github.io/ml-reliability-lab/)
+
 Use Node.js 20 or later.
 
 ```sh
